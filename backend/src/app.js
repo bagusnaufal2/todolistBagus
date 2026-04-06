@@ -1,0 +1,50 @@
+const cors = require("cors");
+const express = require("express");
+const helmet = require("helmet");
+const morgan = require("morgan");
+const { ZodError } = require("zod");
+const { env } = require("./config/env");
+const { authRouter } = require("./routes/authRoutes");
+const { taskRouter } = require("./routes/taskRoutes");
+const { dashboardRouter } = require("./routes/dashboardRoutes");
+const { ApiError } = require("./utils/ApiError");
+const { notFoundHandler } = require("./middleware/notFound");
+const { errorHandler } = require("./middleware/errorHandler");
+
+const app = express();
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.corsOrigin.split(",").map((item) => item.trim()),
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: "1mb" }));
+app.use(morgan("dev"));
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Backend is running.",
+  });
+});
+
+app.use("/api/auth", authRouter);
+app.use("/api/tasks", taskRouter);
+app.use("/api/dashboard", dashboardRouter);
+
+app.use(notFoundHandler);
+
+app.use((err, req, res, next) => {
+  if (err instanceof ZodError) {
+    const issue = err.issues[0];
+    return next(new ApiError(400, issue?.message || "Input tidak valid."));
+  }
+
+  return next(err);
+});
+
+app.use(errorHandler);
+
+module.exports = { app };
