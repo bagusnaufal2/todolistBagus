@@ -1,7 +1,9 @@
 const cors = require("cors");
 const express = require("express");
+const fs = require("fs");
 const helmet = require("helmet");
 const morgan = require("morgan");
+const path = require("path");
 const { ZodError } = require("zod");
 const { env } = require("./config/env");
 const { authRouter } = require("./routes/authRoutes");
@@ -34,7 +36,23 @@ app.use("/api/auth", authRouter);
 app.use("/api/tasks", taskRouter);
 app.use("/api/dashboard", dashboardRouter);
 
-app.use(notFoundHandler);
+const clientDistPath = path.resolve(__dirname, "../../frontend/dist");
+const hasClientBuild = fs.existsSync(clientDistPath);
+
+if (hasClientBuild) {
+  app.use(express.static(clientDistPath));
+
+  // Semua route non-API diarahkan ke React app (SPA routing).
+  app.get(/^\/(?!api(?:\/|$)).*/, (req, res) => {
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+}
+
+app.use("/api", notFoundHandler);
+
+if (!hasClientBuild) {
+  app.use(notFoundHandler);
+}
 
 app.use((err, req, res, next) => {
   if (err instanceof ZodError) {

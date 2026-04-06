@@ -1,132 +1,81 @@
-# To-Do List Harian (React + Express + Supabase)
+# To-Do List Harian (Single App)
 
-Website to-do list harian dengan fitur auth, CRUD task, status selesai, filter status/prioritas, deadline, dan dashboard ringkas.
+Project ini sekarang berjalan sebagai satu aplikasi:
+- React build diserve langsung oleh Express
+- API tetap di prefix `/api`
+- Frontend dan backend bisa memakai satu domain yang sama
 
-## Tech Stack
+## Stack
 
-- Frontend: React.js (functional component, Vite, React Router, Axios)
-- Backend: Node.js + Express.js (REST API)
-- Database/Auth: Supabase (Auth + Postgres table `tasks`)
+- React + Vite
+- Node.js + Express (REST API)
+- Supabase (Auth + Postgres)
 
-## Struktur Folder
+## Struktur
 
 ```txt
 todolist/
-├─ backend/
-│  ├─ src/
-│  │  ├─ config/
-│  │  ├─ controllers/
-│  │  ├─ middleware/
-│  │  ├─ routes/
-│  │  ├─ utils/
-│  │  ├─ validations/
-│  │  ├─ app.js
-│  │  └─ server.js
-│  └─ .env.example
-├─ frontend/
-│  ├─ src/
-│  │  ├─ api/
-│  │  ├─ components/
-│  │  ├─ context/
-│  │  ├─ pages/
-│  │  ├─ styles/
-│  │  ├─ utils/
-│  │  ├─ App.jsx
-│  │  └─ main.jsx
-│  └─ .env.example
-└─ supabase/
-   └─ schema.sql
+|- api/                    # entry Vercel (single deployment)
+|- backend/
+|  |- src/
+|  |- .env.example
+|- frontend/
+|  |- src/
+|  |- .env.example
+|- supabase/
+|  |- schema.sql
+|- vercel.json             # config deploy single app
 ```
-
-## Fitur Utama
-
-- Register dan login user
-- Tambah, edit, hapus task
-- Tandai task selesai/belum selesai
-- Filter task berdasarkan status dan prioritas
-- Deadline task
-- Dashboard sederhana (summary + upcoming deadline)
-- Desain modern, minimalis, responsif
 
 ## Setup Supabase
 
 1. Buat project Supabase.
-2. Buka SQL Editor, jalankan file `supabase/schema.sql`.
-3. Ambil:
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+2. Jalankan `supabase/schema.sql` di SQL Editor.
+3. Ambil 3 key:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
 
-## Setup Environment
+## Environment
 
-1. Backend:
-   - Copy `backend/.env.example` menjadi `backend/.env`
-   - Isi semua value Supabase
-2. Frontend:
-   - Copy `frontend/.env.example` menjadi `frontend/.env`
-   - Atur `VITE_API_BASE_URL` (default local: `http://localhost:4000/api`)
+Copy `backend/.env.example` jadi `backend/.env`, lalu isi value Supabase.
 
-## Run Local
+Untuk mode single domain, frontend default pakai `/api` sehingga biasanya tidak perlu set `frontend/.env`.
 
-Dari root project:
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Aplikasi:
+- Frontend dev: `http://localhost:5173`
+- Backend dev: `http://localhost:4000`
 
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:4000/api`
+Vite sudah diproxy ke backend untuk route `/api`.
 
-## Endpoint REST API
+## Single Deploy ke Vercel
 
-### Auth
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-
-### Tasks
-- `GET /api/tasks?status=pending|completed&priority=low|medium|high`
-- `POST /api/tasks`
-- `PUT /api/tasks/:id`
-- `PATCH /api/tasks/:id/toggle`
-- `DELETE /api/tasks/:id`
-
-### Dashboard
-- `GET /api/dashboard`
-
-## Deploy ke GitHub
+Deploy dari root project (bukan folder frontend/backend):
 
 ```bash
-git init
-git add .
-git commit -m "feat: daily todo list app"
-git branch -M main
-git remote add origin https://github.com/<username>/<repo>.git
-git push -u origin main
+npx vercel --prod
 ```
 
-## Deploy Public ke Vercel
+Set environment variable di project Vercel:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `CORS_ORIGIN=https://<domain-kamu>`
 
-### Opsi A (Disarankan): Frontend di Vercel, Backend di Render/Railway
+Health check:
 
-Karena backend ini Express server terpisah, alur paling aman:
+`https://<domain-kamu>/api/health`
 
-1. Deploy backend (`backend/`) ke Render atau Railway.
-2. Ambil URL backend (contoh: `https://todo-api.onrender.com/api`).
-3. Deploy frontend (`frontend/`) ke Vercel.
-4. Set env di Vercel:
-   - `VITE_API_BASE_URL=https://todo-api.onrender.com/api`
+## Domain todolistbagus
 
-### Opsi B: Full di Vercel (perlu adaptasi serverless)
+Kalau mau domain default Vercel jadi `todolistbagus.vercel.app`:
+1. Pakai nama project Vercel: `todolistbagus`.
+2. Atau tambahkan alias domain di Vercel Dashboard > Domains.
 
-Butuh ubah backend ke Vercel serverless function (di luar scope setup ini).
-
-## Catatan
-
-- Backend menggunakan validasi input (`zod`) dan middleware auth token Supabase.
-- Data task dipastikan terisolasi per user (`user_id`).
-- Kode penting sudah diberi komentar singkat pada bagian yang krusial.
+Kalau pakai custom domain pribadi, tambahkan domain di Vercel lalu arahkan DNS.
